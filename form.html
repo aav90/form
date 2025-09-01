@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultation Form</title>
+    <style>
+        /* Basic styling for the form */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input[type="email"],
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .options-list li {
+            margin-bottom: 8px;
+        }
+        input[type="radio"] {
+            margin-right: 8px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #status-message {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        .lang-select-container {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="lang-select-container">
+            <label for="language-select" id="lang-label">Select your preferred language:</label>
+            <select id="language-select">
+                <option value="en">English</option>
+                <option value="fa">Persian</option>
+                <option value="it">Italiano</option>
+                <option value="tr">Türkçe</option>
+                <option value="de">Deutsch</option>
+            </select>
+        </div>
+
+        <form id="consultation-form">
+            <div class="form-group">
+                <label for="email" id="label-email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label id="label-reason">Why do you need consultation?</label>
+                <ul class="options-list">
+                    <li>
+                        <input type="radio" id="reason-italian" name="reason" value="italian-language" required>
+                        <label for="reason-italian" id="option-italian-lang">Italian language</label>
+                    </li>
+                    <li>
+                        <input type="radio" id="reason-english" name="reason" value="english-language">
+                        <label for="reason-english" id="option-english-lang">English language</label>
+                    </li>
+                    <li>
+                        <input type="radio" id="reason-german" name="reason" value="german-language">
+                        <label for="reason-german" id="option-german-lang">German language</label>
+                    </li>
+                    <li>
+                        <input type="radio" id="reason-study-italy" name="reason" value="study-italy">
+                        <label for="reason-study-italy" id="option-study-italy">Study in Italy</label>
+                    </li>
+                    <li>
+                        <input type="radio" id="reason-study-germany" name="reason" value="study-germany">
+                        <label for="reason-study-germany" id="option-study-germany">Study in Germany</label>
+                    </li>
+                    <li>
+                        <input type="radio" id="reason-other-option" name="reason" value="other">
+                        <label for="reason-other-option" id="option-other">Other</label>
+                    </li>
+                </ul>
+                <div class="form-group" id="other-reason-field" style="display: none;">
+                    <label for="other-text" id="label-other-text">Other:</label>
+                    <textarea id="other-text" name="other_text" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="availability" id="label-availability">What times are you available?</label>
+                <input type="text" id="availability" name="availability" required>
+            </div>
+
+            <div class="form-group">
+                <label for="name" id="label-name">Name (or username)</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contact" id="label-contact">How to contact you?</label>
+                <input type="text" id="contact" name="contact" required>
+            </div>
+
+            <button type="submit" id="submit-button">Send Request</button>
+            <div id="status-message"></div>
+        </form>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                langLabel: "Select your preferred language:",
+                emailLabel: "Email",
+                reasonLabel: "Why do you need consultation?",
+                optItalianLang: "Italian language",
+                optEnglishLang: "English language",
+                optGermanLang: "German language",
+                optStudyItaly: "Study in Italy",
+                optStudyGermany: "Study in Germany",
+                optOther: "Other",
+                otherTextLabel: "Other:",
+                availabilityLabel: "What times are you available?",
+                nameLabel: "Name (or username)",
+                contactLabel: "How to contact you?",
+                submitButton: "Send Request",
+                successMessage: "Your request has been sent successfully!",
+                errorMessage: "There was an error sending your request. Please try again later."
+            },
+            fa: {
+                langLabel: "زبان مورد نظر خود را انتخاب کنید:",
+                emailLabel: "ایمیل",
+                reasonLabel: "چرا به مشاوره نیاز دارید؟",
+                optItalianLang: "زبان ایتالیایی",
+                optEnglishLang: "زبان انگلیسی",
+                optGermanLang: "زبان آلمانی",
+                optStudyItaly: "تحصیل در ایتالیا",
+                optStudyGermany: "تحصیل در آلمان",
+                optOther: "سایر",
+                otherTextLabel: "سایر:",
+                availabilityLabel: "چه زمانی در دسترس هستید؟",
+                nameLabel: "نام (یا نام کاربری)",
+                contactLabel: "نحوه تماس با شما؟",
+                submitButton: "ارسال درخواست",
+                successMessage: "درخواست شما با موفقیت ارسال شد!",
+                errorMessage: "در ارسال درخواست شما خطایی رخ داد. لطفا بعداً دوباره تلاش کنید."
+            },
+            it: {
+                langLabel: "Seleziona la tua lingua preferita:",
+                emailLabel: "Email",
+                reasonLabel: "Perché hai bisogno di una consulenza?",
+                optItalianLang: "Lingua italiana",
+                optEnglishLang: "Lingua inglese",
+                optGermanLang: "Lingua tedesca",
+                optStudyItaly: "Studiare in Italia",
+                optStudyGermany: "Studiare in Germania",
+                optOther: "Altro",
+                otherTextLabel: "Altro:",
+                availabilityLabel: "Quando sei disponibile?",
+                nameLabel: "Nome (o nome utente)",
+                contactLabel: "Come contattarti?",
+                submitButton: "Invia Richiesta",
+                successMessage: "La tua richiesta è stata inviata con successo!",
+                errorMessage: "Si è verificato un errore durante l'invio della richiesta. Riprova più tardi."
+            },
+            tr: {
+                langLabel: "Tercih ettiğiniz dili seçin:",
+                emailLabel: "E-posta",
+                reasonLabel: "Neden danışmanlığa ihtiyacınız var?",
+                optItalianLang: "İtalyanca dili",
+                optEnglishLang: "İngilizce dili",
+                optGermanLang: "Almanca dili",
+                optStudyItaly: "İtalya'da eğitim",
+                optStudyGermany: "Almanya'da eğitim",
+                optOther: "Diğer",
+                otherTextLabel: "Diğer:",
+                availabilityLabel: "Ne zaman müsaitsiniz?",
+                nameLabel: "Ad (veya kullanıcı adı)",
+                contactLabel: "Size nasıl ulaşalım?",
+                submitButton: "İstek Gönder",
+                successMessage: "İsteğiniz başarıyla gönderildi!",
+                errorMessage: "İsteğiniz gönderilirken bir hata oluştu. Lütfen daha sonra tekrar deneyin."
+            },
+            de: {
+                langLabel: "Wählen Sie Ihre bevorzugte Sprache:",
+                emailLabel: "E-Mail",
+                reasonLabel: "Warum benötigen Sie eine Beratung?",
+                optItalianLang: "Italienische Sprache",
+                optEnglishLang: "Englische Sprache",
+                optGermanLang: "Deutsche Sprache",
+                optStudyItaly: "Studium in Italien",
+                optStudyGermany: "Studium in Deutschland",
+                optOther: "Andere",
+                otherTextLabel: "Andere:",
+                availabilityLabel: "Wann sind Sie verfügbar?",
+                nameLabel: "Name (oder Benutzername)",
+                contactLabel: "Wie kann man Sie kontaktieren?",
+                submitButton: "Anfrage senden",
+                successMessage: "Ihre Anfrage wurde erfolgreich gesendet!",
+                errorMessage: "Beim Senden Ihrer Anfrage ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut."
+            }
+        };
+
+        const form = document.getElementById('consultation-form');
+        const languageSelect = document.getElementById('language-select');
+        const statusMessage = document.getElementById('status-message');
+        const otherReasonField = document.getElementById('other-reason-field');
+        const reasonRadios = document.querySelectorAll('input[name="reason"]');
+
+        // This is the placeholder for your Cloud Run backend URL.
+        const CLOUD_RUN_ENDPOINT = 'YOUR_CLOUD_RUN_ENDPOINT_URL_HERE';
+
+        function setLanguage(lang) {
+            const t = translations[lang];
+            document.getElementById('lang-label').textContent = t.langLabel;
+            document.getElementById('label-email').textContent = t.emailLabel;
+            document.getElementById('label-reason').textContent = t.reasonLabel;
+            document.getElementById('option-italian-lang').textContent = t.optItalianLang;
+            document.getElementById('option-english-lang').textContent = t.optEnglishLang;
+            document.getElementById('option-german-lang').textContent = t.optGermanLang;
+            document.getElementById('option-study-italy').textContent = t.optStudyItaly;
+            document.getElementById('option-study-germany').textContent = t.optStudyGermany;
+            document.getElementById('option-other').textContent = t.optOther;
+            document.getElementById('label-other-text').textContent = t.otherTextLabel;
+            document.getElementById('label-availability').textContent = t.availabilityLabel;
+            document.getElementById('label-name').textContent = t.nameLabel;
+            document.getElementById('label-contact').textContent = t.contactLabel;
+            document.getElementById('submit-button').textContent = t.submitButton;
+            // Clear status message on language change
+            statusMessage.textContent = "";
+        }
+
+        function showStatus(message, isError = false) {
+            statusMessage.textContent = message;
+            statusMessage.className = isError ? 'error' : 'success';
+        }
+
+        // Event listener for language selection
+        languageSelect.addEventListener('change', (event) => {
+            setLanguage(event.target.value);
+        });
+
+        // Event listener for "Other" reason
+        reasonRadios.forEach(radio => {
+            radio.addEventListener('change', (event) => {
+                if (event.target.value === 'other') {
+                    otherReasonField.style.display = 'block';
+                } else {
+                    otherReasonField.style.display = 'none';
+                }
+            });
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault(); // Prevent default form submission
+
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            // Get selected language for the backend
+            data.language = languageSelect.value;
+            
+            // Handle the 'other' field
+            if (data.reason !== 'other') {
+                delete data.other_text;
+            }
+
+            try {
+                const response = await fetch(CLOUD_RUN_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    const t = translations[languageSelect.value];
+                    showStatus(t.successMessage);
+                    form.reset();
+                    otherReasonField.style.display = 'none';
+                } else {
+                    const t = translations[languageSelect.value];
+                    showStatus(t.errorMessage, true);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                const t = translations[languageSelect.value];
+                showStatus(t.errorMessage, true);
+            }
+        });
+
+        // Initialize language on page load
+        setLanguage('en');
+    </script>
+</body>
+</html>
